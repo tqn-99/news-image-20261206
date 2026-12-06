@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Draw the news-image for Sunday 6 December 2026 — from scratch.
+"""Draw the news-image for Sunday 6 December 2026 — v2, from scratch.
 Winner template (masthead + IN NUMBERS + 3 heroes + 10 small scenes + map +
 briefs + EXCLUDED + legend) + innovations: THE DAY IN ONE LINE, SPORTS SUNDAY
-strip, BTC data-viz chart hero, UTC timeline, WHAT TO WATCH TOMORROW.
+strip, BTC data-viz chart hero, UTC timeline, WHAT TO WATCH TOMORROW, VOICES
+strip. 40 sourced stories (13 scenes + 27 briefs).
 Deterministic: no randomness, no timestamps; same bytes on every run.
 """
 import os
@@ -212,8 +213,8 @@ SCENES = [
     (7, "TECH", "UK backs Quantinuum quantum bid",
      "Government awards contract for a UK quantum development platform.",
      "PR Newswire", "CONFIRMED"),
-    (8, "ASIA", "Hooch tragedy kills 34 in Odisha",
-     "140 in hospital after spurious liquor in Balasore; CM orders probe.",
+    (8, "ASIA", "Hooch tragedy kills 37 in Odisha",
+     "96 in hospital after spurious liquor in Balasore; CM orders probe.",
      "ANI / The Hindu", "CONFIRMED"),
     (9, "ASIA", "Man-eater tiger escapes zoo",
      "Red alert near Chennai as 10 drones hunt the tiger from Vandalur.",
@@ -236,7 +237,7 @@ NUMBERS = [
     ("$43,115", "Bitcoin at Sunday's open"),
     ("-50%", "Bitcoin's fall in 2026"),
     ("23", "hours a day US stocks trade"),
-    ("34", "dead in Odisha hooch tragedy"),
+    ("37", "dead in Odisha hooch tragedy"),
     ("79/114", "votes for FEI's new president"),
     ("13,000", "NYC spots open to FHV drivers"),
 ]
@@ -271,6 +272,13 @@ BRIEFS = [
     ("Udhayanidhi rules out DMK-BJP alliance", "Daily Jagran"),
     ("Delhi offers water-subsidy opt-out", "Daily Jagran"),
     ("Australia Men face USA in 5th-place semi", "rugby.com.au"),
+    ("Chelsea thrash 10-man Liverpool 3-0", "premierleague.com"),
+    ("Man Utd win first under Pochettino, 3-1 Coventry", "premierleague.com"),
+    ("Indiana beat UCLA 31-21, Big Ten title + playoff", "AP"),
+    ("Delimitation Bill heads to states; Lok Sabha to 850", "AP"),
+    ("Indian tanker MT Desh Viraat targeted off UAE", "PTI"),
+    ("Surfer killed in shark attack in NSW", "AP"),
+    ("Atesh claims power cut to Russian base in Crimea", "Kyiv Independent"),
 ]
 
 EXCLUDED = [
@@ -285,6 +293,13 @@ WATCH = [
     "F1: Abu Dhabi result + final 2026 standings.",
     "Chess Game 11: Sindarov has White, Monday.",
     "Fed meets Dec 8-9; Bitcoin $40,000 test.",
+]
+
+VOICES = [
+    ("\u201cToday he has shown he is one of the best midfielders in the world.\u201d",
+     "Xabi Alonso, Chelsea boss, on Caicedo"),
+    ("\u201cA historic step that strengthened strategic cooperation.\u201d",
+     "Rodong Sinmun on Kim Jong Un's China visit"),
 ]
 
 # ---------------------------------------------------------------- draw
@@ -402,12 +417,12 @@ def main():
     # ---- map + sports strip
     y0 = 660
     mw = 620
-    d.rectangle([M, y0, M + mw, y0 + 100], fill=(225, 232, 238), outline=(180, 180, 180))
+    d.rectangle([M, y0, M + mw, y0 + 88], fill=(225, 232, 238), outline=(180, 180, 180))
     text(d, M + 6, y0 + 4, "THE DAY ON THE MAP", font(11, True), fill=INK)
     # simplified continents (lon/lat -> map coords)
     def mp(lon, lat):
         return (M + 6 + (lon + 180) / 360 * (mw - 12),
-                y0 + 18 + (90 - lat) / 180 * 78)
+                y0 + 18 + (90 - lat) / 180 * 66)
     conts = [
         [(-168, 66), (-140, 70), (-120, 72), (-95, 80), (-75, 72), (-60, 60), (-55, 47),
          (-70, 42), (-75, 35), (-80, 26), (-90, 21), (-97, 16), (-105, 20), (-115, 28),
@@ -444,7 +459,7 @@ def main():
     # sports strip
     sx = M + mw + 8
     sw2 = W - M - sx
-    d.rectangle([sx, y0, sx + sw2, y0 + 100], fill=(16, 32, 48))
+    d.rectangle([sx, y0, sx + sw2, y0 + 88], fill=(16, 32, 48))
     text(d, sx + 8, y0 + 4, "SPORTS SUNDAY", font(11, True), fill=(255, 200, 0))
     sport_lines = [
         "RUGBY  AUS Women 48-5 ESP; Men 12-40 ARG",
@@ -453,30 +468,37 @@ def main():
         "FOOTBALL  Tottenham-Arsenal 16:30 UTC",
         "FEI  Ibanez elected president, 79/114",
     ]
-    yy = y0 + 24
+    yy = y0 + 21
     for ln in sport_lines:
         text(d, sx + 8, yy, ln, font(10), fill=WHITE)
-        yy += 15
+        yy += 13
+
+    # ---- VOICES strip
+    y0 = 752
+    d.rectangle([0, y0, W, y0 + 32], fill=(20, 20, 20))
+    text(d, M + 2, y0 + 10, "VOICES", font(10, True), fill=(255, 200, 0))
+    for i, (q, who) in enumerate(VOICES):
+        text(d, M + 78, y0 + 4 + i * 14, q + "  \u2014 " + who, font(9), fill=WHITE)
 
     # ---- timeline
-    y0 = 764
-    d.rectangle([0, y0, W, y0 + 34], fill=(20, 20, 20))
-    text(d, M + 2, y0 + 10, "THE DAY IN TIME", font(10, True), fill=(255, 200, 0))
+    y0 = 788
+    d.rectangle([0, y0, W, y0 + 30], fill=(20, 20, 20))
+    text(d, M + 2, y0 + 8, "THE DAY IN TIME", font(10, True), fill=(255, 200, 0))
     tx = M + 130
     for t, ev in TIMELINE:
-        text(d, tx, y0 + 4, t, font(9, True), fill=(255, 200, 0))
-        text(d, tx, y0 + 17, ev, font(9), fill=WHITE)
+        text(d, tx, y0 + 3, t, font(9, True), fill=(255, 200, 0))
+        text(d, tx, y0 + 15, ev, font(9), fill=WHITE)
         tx += 148
 
-    # ---- briefs
-    y0 = 804
+    # ---- briefs (3 columns x 9 rows = 27)
+    y0 = 822
     text(d, M + 2, y0, "ALSO ON SUNDAY 6 DECEMBER", font(11, True), fill=INK)
     hline(d, M, W - M, y0 + 16, INK, 1)
-    bw = (W - 2 * M - 16) // 2
+    bw = (W - 2 * M - 2 * 12) // 3
     for i, (b, src) in enumerate(BRIEFS):
-        col = i % 2
-        row = i // 2
-        x = M + col * (bw + 16)
+        col = i % 3
+        row = i // 3
+        x = M + col * (bw + 12)
         yy = y0 + 22 + row * 12
         s = b + " (" + src + ")"
         # shrink if needed
@@ -486,25 +508,25 @@ def main():
         text(d, x, yy, "\u2022 " + s, f, fill=INK)
 
     # ---- EXCLUDED (two lines)
-    y0 = 948
-    d.rectangle([0, y0, W, y0 + 34], fill=(60, 20, 20))
-    text(d, M + 2, y0 + 12, "EXCLUDED \u00b7 NOT 6 DEC:", font(9, True), fill=(255, 200, 0))
+    y0 = 954
+    d.rectangle([0, y0, W, y0 + 32], fill=(60, 20, 20))
+    text(d, M + 2, y0 + 11, "EXCLUDED \u00b7 NOT 6 DEC:", font(9, True), fill=(255, 200, 0))
     ex1 = "Fort Hood execution - 5 Dec  |  China tunnel fire, 26 dead - 5 Dec  |  Pakistan mine siege, 8 hostages dead - 5 Dec  |  MI6: 600,000 Russian dead - 5 Dec"
     ex2 = "OpenAI crypto warning - 5 Dec  |  F-16 friendly-fire report - 5 Dec  |  Congo: 11 nations halt rebels - 5 Dec  |  Venezuela pilgrimage - 5 Dec  |  Kyiv strike - 2 Dec  |  House Dems 258 seats - 22 Nov"
-    text(d, M + 150, y0 + 4, ex1, font(8), fill=(230, 230, 230))
-    text(d, M + 150, y0 + 19, ex2, font(8), fill=(230, 230, 230))
+    text(d, M + 150, y0 + 3, ex1, font(8), fill=(230, 230, 230))
+    text(d, M + 150, y0 + 17, ex2, font(8), fill=(230, 230, 230))
 
     # ---- footer: what to watch + legend
-    y0 = 986
+    y0 = 990
     text(d, M + 2, y0, "WHAT TO WATCH TOMORROW:", font(10, True), fill=RED)
-    text(d, M + 2, y0 + 14, "  ".join(str(i + 1) + ". " + w for i, w in enumerate(WATCH)),
+    text(d, M + 2, y0 + 13, "  ".join(str(i + 1) + ". " + w for i, w in enumerate(WATCH)),
          font(9), fill=INK)
-    text(d, M + 2, y0 + 27,
+    text(d, M + 2, y0 + 24,
          "LEGEND:  CONFIRMED = 2+ outlets   OFFICIAL = official data   REPORTED = 1 outlet   CLAIM = unverified  |  "
          "All stories occurred or broke on Sun 6 Dec 2026. Sources on every story.",
          font(8), fill=GREY)
 
-    out = "/home/hatch/workspace/goals/make-fun-bounty-earning/hidden_files/news-image-20261206/entry.png"
+    out = "/home/hatch/workspace/goals/make-fun-bounty-earning/projects/news-image-20261206/entry.png"
     img.save(out, "PNG")
     print("saved", out, os.path.getsize(out), "bytes")
 
