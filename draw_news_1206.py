@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Draw the news-image for Sunday 6 December 2026 — v2, from scratch.
+"""Draw the news-image for Sunday 6 December 2026 — v3, from v2.
 Winner template (masthead + IN NUMBERS + 3 heroes + 10 small scenes + map +
 briefs + EXCLUDED + legend) + innovations: THE DAY IN ONE LINE, SPORTS SUNDAY
 strip, BTC data-viz chart hero, UTC timeline, WHAT TO WATCH TOMORROW, VOICES
-strip. 40 sourced stories (13 scenes + 27 briefs).
+strip. 38 sourced stories (13 scenes + 25 briefs).
 Deterministic: no randomness, no timestamps; same bytes on every run.
 """
 import os
@@ -71,7 +71,7 @@ def pill(d, x, y, label, bg, f):
 
 # ---------------------------------------------------------------- scene art
 def art_btc_chart(d, x, y, w, h):
-    pts = [126080, 59400, 52853, 45500, 45028, 43115]
+    pts = [126080, 59600, 52853, 45500, 43079, 47201]
     labs = ["6 Oct", "1 Dec", "3 Dec", "4 Dec", "5 Dec", "6 Dec"]
     lo, hi = 40000, 130000
     d.rectangle([x, y, x + w, y + h], fill=(255, 255, 255), outline=(200, 200, 200))
@@ -137,6 +137,16 @@ def art_medal(d, x, y, w, h):
     d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(212, 175, 55), outline=(150, 120, 20), width=2)
     d.text((cx, cy), "FEI", font=font(11, True), fill=(90, 60, 0), anchor="mm")
 
+def art_ballot(d, x, y, w, h):
+    cx, cy = x + w // 2, y + h // 2
+    # ballot box
+    d.rectangle([cx - 14, cy - 2, cx + 14, cy + 14], fill=(26, 82, 118))
+    d.rectangle([cx - 16, cy - 6, cx + 16, cy - 2], fill=(26, 82, 118))
+    d.line([(cx - 6, cy - 4), (cx + 6, cy - 4)], fill=WHITE, width=2)
+    # marbles dropping in
+    for dx, dy in ((-10, -10), (10, -12), (0, -14)):
+        d.ellipse([cx + dx - 3, cy + dy - 3, cx + dx + 3, cy + dy + 3], fill=(192, 57, 43))
+
 def art_chip(d, x, y, w, h):
     cx, cy = x + w // 2, y + h // 2
     s = min(w, h) - 10
@@ -195,36 +205,36 @@ def art_podium(d, x, y, w, h):
     d.rectangle([x + 4, y + 12, x + 16, y + 20], fill=WHITE)
     d.rectangle([x + 4, y + 20, x + 16, y + 28], fill=(19, 136, 8))
 
-ART = {4: art_chess, 5: art_rugby, 6: art_medal, 7: art_chip, 8: art_bottle,
+ART = {4: art_chess, 5: art_rugby, 6: art_ballot, 7: art_chip, 8: art_bottle,
        9: art_tiger, 10: art_shield, 11: art_cedar, 12: art_parking, 13: art_podium}
 
 # ---------------------------------------------------------------- data
 SCENES = [
     # num, kicker, headline, body, source, status, art
-    (4, "SPORT", "Chess: Gukesh must win Game 10",
-     "World title match, Geneva, 3pm CET. Sindarov leads 5.5-3.5 with five games left.",
+    (4, "SPORT", "Chess: Game 10 drawn in 43 moves",
+     "Sindarov leads 6-4 with four games left; Gukesh missed 25.a4!!",
      "Chess.com / FIDE", "CONFIRMED"),
-    (5, "AFRICA", "Cape Town Sevens: Aussies split",
-     "Women 48-5 Spain, into semis v USA. Men lose 40-12 to Argentina.",
+    (5, "AFRICA", "Cape Town Sevens: Argentina, NZ take titles",
+     "Men: Argentina 24-17 South Africa. Women: NZ 41-10 Australia.",
      "rugby.com.au", "CONFIRMED"),
-    (6, "SPORT", "Ibanez elected FEI president",
-     "Sabrina Ibanez of El Salvador wins 79 of 114 votes in Jiangyin, China.",
-     "PR Newswire / FEI", "CONFIRMED"),
+    (6, "AFRICA", "Gambia: Barrow wins second term",
+     "IEC: Barrow 309,774 (39.25%), Darboe 272,222 (34.50%). Voters used marbles.",
+     "IEC / Reuters", "CONFIRMED"),
     (7, "TECH", "UK backs Quantinuum quantum bid",
      "Government awards contract for a UK quantum development platform.",
      "PR Newswire", "CONFIRMED"),
-    (8, "ASIA", "Hooch tragedy kills 37 in Odisha",
-     "96 in hospital after spurious liquor in Balasore; CM orders probe.",
+    (8, "ASIA", "Hooch tragedy kills 41 in Odisha",
+     "146 in hospital after spurious liquor in Balasore; police say 41 dead, officials 36.",
      "ANI / The Hindu", "CONFIRMED"),
-    (9, "ASIA", "Man-eater tiger escapes zoo",
-     "Red alert near Chennai as 10 drones hunt the tiger from Vandalur.",
+    (9, "ASIA", "Man-eater tiger sighted in rescue centre",
+     "T37 seen Sunday ~6am inside Vandalur centre; 10 drones still hunt it; zoo shut.",
      "The News Minute", "CONFIRMED"),
-    (10, "EUROPE", "Greece tax site hit by cyber-attack",
-     "Revenue portal temporarily taken offline; scope still unclear.",
-     "BBC", "REPORTED"),
-    (11, "MIDDLE EAST", "Hezbollah launches political move",
-     "Group says it is forming a political movement to defend its existence.",
-     "The Hindu", "REPORTED"),
+    (10, "EUROPE", "Greece tax site attack still under way",
+     "Portal was offline ~3 hours Sat; Sec-Gen confirms attack ongoing Sun, urges password changes.",
+     "ERT", "REPORTED"),
+    (11, "MIDDLE EAST", "Hezbollah supporters block airport road",
+     "Day 6 of protests; supporters block Beirut airport road again; 80+ security hurt since Tue.",
+     "AFP / AP", "CONFIRMED"),
     (12, "USA", "NYC opens 13,000 spots to FHV cars",
      "Metered spaces open to for-hire drivers under Local Law 24 of 2026.",
      "NYC Drivers Voice", "CONFIRMED"),
@@ -234,51 +244,49 @@ SCENES = [
 ]
 
 NUMBERS = [
-    ("$43,115", "Bitcoin at Sunday's open"),
-    ("-50%", "Bitcoin's fall in 2026"),
+    ("$47,201", "Bitcoin's close on Sunday"),
+    ("-47%", "Bitcoin's fall in 2026"),
     ("23", "hours a day US stocks trade"),
-    ("37", "dead in Odisha hooch tragedy"),
-    ("79/114", "votes for FEI's new president"),
+    ("41", "dead in Odisha hooch tragedy"),
+    ("309,774", "votes for Barrow in Gambia"),
     ("13,000", "NYC spots open to FHV drivers"),
 ]
 
 TIMELINE = [
-    ("00:01 UTC", "Bitcoin $43,115 at open"),
-    ("01:46 UTC", "Greece tax site hit"),
-    ("13:00 UTC", "Abu Dhabi GP starts"),
-    ("14:00 UTC", "Chess G10: Gukesh must win"),
-    ("16:30 UTC", "North London derby"),
+    ("00:01 UTC", "Bitcoin $43,078 at open"),
+    ("00:30 UTC", "Tiger sighted in rescue centre"),
+    ("13:00 UTC", "Abu Dhabi GP: Verstappen wins"),
+    ("14:00 UTC", "Chess G10 drawn in 43 moves"),
+    ("16:30 UTC", "North London derby ends 1-1"),
     ("21:00 ET", "23-hour trading opens"),
 ]
 
 BRIEFS = [
-    ("Derby day: Tottenham-Arsenal headline PL Sunday", "Sportradar"),
-    ("F1: Antonelli already champion (427 pts)", "rnt-motorsports"),
-    ("Henna joins UNESCO heritage list; India's 17th", "Jagran"),
-    ("India, Angola sign seven MoUs", "Jagran"),
-    ("64 freed from bonded labour in Bengal", "The Hindu"),
-    ("KL Rahul is India's new ODI vice-captain", "Jagran"),
-    ("Andhra into maiden SMAT final, face Baroda", "Jagran"),
-    ("Sheoran wins shooting gold in Pune", "Jagran"),
-    ("India ranks 52nd in India-chaired index", "Jagran"),
-    ("Top court to hear CEC pleas on Dec 8", "Jagran"),
-    ("Modi to visit Canada Dec 11-12", "Jagran"),
-    ("SpiceJet flights uncertain amid cash strain", "Jagran"),
-    ("Australia Women reach Sevens semis v USA", "rugby.com.au"),
-    ("Argentina Men beat Australia 40-12", "rugby.com.au"),
-    ("DMK MLA held over threat to official", "The Hindu"),
-    ("Tamil Nadu may get 70 SC, 4 ST seats", "The Hindu"),
-    ("Jayalalithaa's 10th death anniversary", "The Hindu"),
-    ("Udhayanidhi rules out DMK-BJP alliance", "Daily Jagran"),
-    ("Delhi offers water-subsidy opt-out", "Daily Jagran"),
-    ("Australia Men face USA in 5th-place semi", "rugby.com.au"),
-    ("Chelsea thrash 10-man Liverpool 3-0", "premierleague.com"),
-    ("Man Utd win first under Pochettino, 3-1 Coventry", "premierleague.com"),
-    ("Indiana beat UCLA 31-21, Big Ten title + playoff", "AP"),
-    ("Delimitation Bill heads to states; Lok Sabha to 850", "AP"),
-    ("Indian tanker MT Desh Viraat targeted off UAE", "PTI"),
-    ("Surfer killed in shark attack in NSW", "AP"),
+    ("PL Sunday: Spurs 1-1 Arsenal; Sunderland win derby", "Sportradar"),
+    ("F1: Verstappen wins Abu Dhabi; Antonelli champion (442)", "rnt-motorsports"),
+    ("FEI: Ibanez elected president, 79/114", "PR Newswire"),
+    ("Iran claims five tankers hit by blasts off Hormuz", "IRGC / AP"),
+    ("Houthi drone hits Faisaliah Tower in Riyadh", "Reuters"),
+    ("Eisenkot to lead new bloc, 47/120 seats", "AP"),
+    ("CENTCOM: F-16 downed by friendly fire; pilot safe", "Reuters"),
+    ("AI hack: China targeted CIA, FBI, NYT reports", "NYT"),
+    ("Ukraine: Russia hits Kyiv power plant; blackouts", "Kyiv24"),
+    ("Gaza: Israel kills Hamas military chief in strike", "AP"),
     ("Atesh claims power cut to Russian base in Crimea", "Kyiv Independent"),
+    ("SMAT: Baroda beat Andhra by 7 wickets, win title", "BCCI"),
+    ("SpiceJet grounds all scheduled flights to 10 Dec", "TradingView"),
+    ("Shark: Phillip Davies, 22, killed at Narooma beach", "Reuters"),
+    ("Rugby women: NZ beat Australia 41-10 in final", "rugby.com.au"),
+    ("Rugby men: Argentina beat South Africa 24-17", "rugby.com.au"),
+    ("Rugby men: Australia beat USA 31-21, lose 17-12 to NZ", "rugby.com.au"),
+    ("La Liga: Betis win 11-goal thriller 6-5 at Atletico", "LiveScore"),
+    ("Serie A: Juventus hit four; Inter rally 4-4", "LiveScore"),
+    ("Bundesliga: Dortmund win Revierderby 1-0, go top", "AFP"),
+    ("NFL: 49ers beat Giants 33-23, stay 11-1", "NFL"),
+    ("NBA Cup: Celtics, Grizzlies reach semis", "AP"),
+    ("Meta removed 1.5m teen accounts in year one of Aus ban", "The Guardian"),
+    ("Ladakh: Congress wins 50 seats in council polls", "ANI"),
+    ("Ambedkar: Modi pays tribute on Mahaparinirvan Diwas", "newkerala"),
 ]
 
 EXCLUDED = [
@@ -290,16 +298,16 @@ EXCLUDED = [
 ]
 
 WATCH = [
-    "F1: Abu Dhabi result + final 2026 standings.",
+    "F1: McLaren appeal on Norris penalty; 2027 testing.",
     "Chess Game 11: Sindarov has White, Monday.",
-    "Fed meets Dec 8-9; Bitcoin $40,000 test.",
+    "Fed meets Dec 8-9; rate call Wednesday.",
 ]
 
 VOICES = [
-    ("\u201cToday he has shown he is one of the best midfielders in the world.\u201d",
-     "Xabi Alonso, Chelsea boss, on Caicedo"),
-    ("\u201cA historic step that strengthened strategic cooperation.\u201d",
-     "Rodong Sinmun on Kim Jong Un's China visit"),
+    ("\u201cI think this year it was borderline unsafe.\u201d",
+     "Fernando Alonso, Aston Martin, Abu Dhabi"),
+    ("\u201ca historic step of great significance\u201d",
+     "Rodong Sinmun editorial, 6 Dec"),
 ]
 
 # ---------------------------------------------------------------- draw
@@ -319,7 +327,7 @@ def main():
     text(d, M + 2, 68, "THE DAY IN ONE LINE:",
          font(11, True), fill=RED)
     text(d, M + 152, 68,
-         "Bitcoin slides, Wall Street goes 23 hours, Abu Dhabi decides the F1 season.",
+         "Bitcoin rebounds 9%, Wall Street goes 23 hours, Verstappen wins the Abu Dhabi finale.",
          font(11), fill=INK)
 
     # ---- IN NUMBERS
@@ -338,11 +346,14 @@ def main():
     d.rectangle([M, y0, M + 34, y0 + 154], fill=RED)
     text(d, M + 17, y0 + 62, "1", font(30, True), fill=WHITE, anchor="mm")
     text(d, M + 44, y0 + 8, "MARKETS", font(11, True), fill=KICK["MARKETS"])
-    text(d, M + 44, y0 + 26, "BITCOIN SLIDES AGAIN", font(26, True), fill=INK)
+    text(d, M + 44, y0 + 26, "BITCOIN REBOUNDS TO $47,200", font(26, True), fill=INK)
     text(d, M + 44, y0 + 58,
-         "Down 50% in 2026 - the $40,000 test looms as ETFs bleed $1.25bn in two days.",
+         "Up 9.5% in a day to close $47,201, after Saturday's $40,833 low.",
          font(12), fill=INK)
-    text(d, M + 44, y0 + 78,
+    text(d, M + 44, y0 + 74,
+         "Quantum-security scare + $1.25bn ETF outflows in two days.",
+         font(11), fill=INK)
+    text(d, M + 44, y0 + 90,
          "Standard Chartered cuts its year-end target to $60,000.",
          font(11), fill=GREY)
     pill(d, M + 44, y0 + 104, "CONFIRMED", STATUS_BG["CONFIRMED"], font(9, True))
@@ -360,7 +371,7 @@ def main():
     text(d, M + 38, y0 + 6, "USA", font(10, True), fill=KICK["USA"])
     text(d, M + 38, y0 + 22, "WALL ST GOES 23 HOURS", font(17, True), fill=INK)
     yy2 = y0 + 48
-    for ln in wrap(d, "Nasdaq + NYSE Arca open an overnight session tonight, 9pm-4am ET.",
+    for ln in wrap(d, "Nasdaq + NYSE Arca opened an overnight session, 9pm-4am ET.",
                    font(11), hw - 120):
         text(d, M + 38, yy2, ln, font(11), fill=INK)
         yy2 += 14
@@ -375,10 +386,10 @@ def main():
     d.rectangle([x3, y0, x3 + 30, y0 + 124], fill=KICK["SPORT"])
     text(d, x3 + 15, y0 + 55, "3", font(24, True), fill=WHITE, anchor="mm")
     text(d, x3 + 38, y0 + 6, "SPORT", font(10, True), fill=KICK["SPORT"])
-    text(d, x3 + 38, y0 + 22, "ABU DHABI DECIDES F1", font(17, True), fill=INK)
-    text(d, x3 + 38, y0 + 48, "Finale today, 58 laps, 1pm UTC.", font(11), fill=INK)
-    text(d, x3 + 38, y0 + 66, "Hadjar on maiden pole; Antonelli already", font(11), fill=INK)
-    text(d, x3 + 38, y0 + 82, "champion. Russell, Hamilton, Norris fight for 3rd.", font(10), fill=GREY)
+    text(d, x3 + 38, y0 + 22, "VERSTAPPEN WINS ABU DHABI FINALE", font(16, True), fill=INK)
+    text(d, x3 + 38, y0 + 48, "From P4, passes Piastri on lap 57.", font(11), fill=INK)
+    text(d, x3 + 38, y0 + 66, "Antonelli 3rd, champion on 442 pts.", font(11), fill=INK)
+    text(d, x3 + 38, y0 + 82, "McLaren appeal pending.", font(10), fill=GREY)
     pill(d, x3 + 38, y0 + 100, "CONFIRMED", STATUS_BG["CONFIRMED"], font(9, True))
     text(d, x3 + 140, y0 + 102, "rnt-motorsports", font(9), fill=GREY)
     art_car(d, x3 + hw - 108, y0 + 8, 100, 106)
@@ -445,7 +456,7 @@ def main():
     for poly in conts:
         d.polygon([mp(lo, la) for lo, la in poly], fill=(180, 195, 180), outline=(120, 140, 120))
     pins = {1: (-74, 41, -16, -8), 2: (-74, 41, 4, -12), 3: (54, 24, 0, 0),
-            4: (6, 46, -12, 6), 5: (18, -34, 0, 0), 6: (120, 31, 0, 0),
+            4: (6, 46, -12, 6), 5: (18, -34, 0, 0), 6: (-16.6, 13.4, 0, 0),
             7: (-1, 52, -14, -10), 8: (86, 20, 12, -6), 9: (80, 13, -14, 6),
             10: (24, 38, 12, 4), 11: (35, 34, 0, 0), 12: (-72, 42, 14, 8),
             13: (79, 14, 12, 12)}
@@ -462,11 +473,11 @@ def main():
     d.rectangle([sx, y0, sx + sw2, y0 + 88], fill=(16, 32, 48))
     text(d, sx + 8, y0 + 4, "SPORTS SUNDAY", font(11, True), fill=(255, 200, 0))
     sport_lines = [
-        "RUGBY  AUS Women 48-5 ESP; Men 12-40 ARG",
-        "F1  Abu Dhabi GP 13:00 UTC - Hadjar on pole",
-        "CHESS  Game 10, 14:00 UTC - Gukesh must win",
-        "FOOTBALL  Tottenham-Arsenal 16:30 UTC",
-        "FEI  Ibanez elected president, 79/114",
+        "RUGBY  ARG 24-17 RSA; NZ Women 41-10 AUS",
+        "F1  Verstappen wins Abu Dhabi; Antonelli champion (442)",
+        "CHESS  Game 10 drawn in 43 moves; Sindarov leads 6-4",
+        "FOOTBALL  Spurs 1-1 Arsenal; Sunderland win Tyne-Wear derby",
+        "NBA CUP  Celtics, Grizzlies reach semis",
     ]
     yy = y0 + 21
     for ln in sport_lines:
@@ -490,7 +501,7 @@ def main():
         text(d, tx, y0 + 15, ev, font(9), fill=WHITE)
         tx += 148
 
-    # ---- briefs (3 columns x 9 rows = 27)
+    # ---- briefs (3 columns x 9 rows = 25)
     y0 = 822
     text(d, M + 2, y0, "ALSO ON SUNDAY 6 DECEMBER", font(11, True), fill=INK)
     hline(d, M, W - M, y0 + 16, INK, 1)
@@ -511,8 +522,8 @@ def main():
     y0 = 954
     d.rectangle([0, y0, W, y0 + 32], fill=(60, 20, 20))
     text(d, M + 2, y0 + 11, "EXCLUDED \u00b7 NOT 6 DEC:", font(9, True), fill=(255, 200, 0))
-    ex1 = "Fort Hood execution - 5 Dec  |  China tunnel fire, 26 dead - 5 Dec  |  Pakistan mine siege, 8 hostages dead - 5 Dec  |  MI6: 600,000 Russian dead - 5 Dec"
-    ex2 = "OpenAI crypto warning - 5 Dec  |  F-16 friendly-fire report - 5 Dec  |  Congo: 11 nations halt rebels - 5 Dec  |  Venezuela pilgrimage - 5 Dec  |  Kyiv strike - 2 Dec  |  House Dems 258 seats - 22 Nov"
+    ex1 = "Chelsea 3-0 Liverpool - 5 Dec  |  Man Utd 3-1 Coventry - 5 Dec  |  Indiana-UCLA 31-21 - 5 Dec  |  MT Desh Viraat targeted - 5 Dec  |  Henna UNESCO - 3 Dec  |  India-Angola MoUs - 4 Dec  |  KL Rahul ODI VC - 4 Dec"
+    ex2 = "Fort Hood execution - 5 Dec  |  China tunnel fire, 26 dead - 5 Dec  |  Pakistan mine siege - 5 Dec  |  MI6: 600k Russian dead - 5 Dec  |  Congo: 11 nations halt rebels - 5 Dec  |  Kyiv strike - 2 Dec"
     text(d, M + 150, y0 + 3, ex1, font(8), fill=(230, 230, 230))
     text(d, M + 150, y0 + 17, ex2, font(8), fill=(230, 230, 230))
 
